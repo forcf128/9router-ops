@@ -93,6 +93,44 @@ File yang mengandung secret dan **tidak boleh** di-copy ke repo:
 `~/.cloudflared/config.yml`, `~/.9router/db/data.sqlite`,
 `~/.9router-dashboard-pass`.
 
+## Prompt siap pakai (buat Muse lain)
+
+Mau pasang ini di server lain pakai Muse lain? Salin blok di bawah apa
+adanya, kirim ke Muse tersebut:
+
+```text
+Tolong instal 9Router di server Linux ini (Ubuntu/Debian) mengikuti
+repo https://github.com/forcf128/9router-ops, supaya hasilnya sama
+seperti setup di repo itu.
+
+Cara kerja:
+1. Clone repo di atas, lalu baca README.md dan SKILL.md sampai habis
+   sebelum menjalankan perintah apa pun.
+2. Ikuti quick-start di README (langkah 0-10) secara berurutan,
+   dengan penyesuaian di bawah.
+3. Penyesuaian penting:
+   - Langkah npm cafile HANYA berlaku di VM Hatch — lewati kalau npm
+     di server ini sudah bisa akses registry langsung.
+   - cf-shim.py HANYA dibutuhkan kalau server ini internetnya lewat
+     egress proxy (cek: apakah ada variabel HTTPS_PROXY, dan apakah
+     cloudflared bisa konek langsung). Kalau internet server langsung,
+     hapus jalur cf-shim dari supervise.sh (hapus blok shim dan flag
+     --edge 127.0.0.1:7844) supaya cloudflared konek langsung ke edge
+     Cloudflare.
+4. Secret: token tunnel Cloudflare (minta ke saya; simpan di
+   ~/.cloudflared-token, mode 600). Kalau tunnel belum ada, pandu saya
+   membuatnya di dashboard Cloudflare Zero Trust dengan Public Hostname
+   route ke http://127.0.0.1:20128. Password dashboard dan API key
+   9Router dibuat setelah instalasi. Jangan pernah menulis nilai
+   secret ke repo, chat, atau file apa pun yang ikut ter-commit.
+5. Setelah semua komponen jalan, verifikasi dengan curl seperti di
+   README langkah 9 — semua harus 200 — lalu laporkan URL publik dan
+   status tiap komponen.
+
+Kalau ada yang belum jelas (akses SSH, token tunnel, atau domain),
+tanyakan dulu sebelum lanjut.
+```
+
 ## Quick-start
 
 Semua blok di bawah bisa di-copy-paste langsung. Jalankan berurutan.
