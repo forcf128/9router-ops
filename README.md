@@ -202,12 +202,14 @@ PYTHONPATH="$(python3 -c 'import site; print(site.getusersitepackages())')" \
 ```bash
 mkdir -p ~/workspace/9router ~/workspace/anthropic-proxy ~/.9router-logs
 cp 9router-ops/supervise.sh ~/workspace/9router/supervise.sh
+cp 9router-ops/patch-xingchi-collapse.js ~/workspace/9router/patch-xingchi-collapse.js
 cp 9router-ops/cf-shim.py ~/workspace/9router/cf-shim.py
 cp 9router-ops/cf-shim-ctl.sh ~/workspace/9router/cf-shim-ctl.sh
 cp 9router-ops/anthropic-proxy/server.js ~/workspace/anthropic-proxy/server.js
 cp 9router-ops/anthropic-proxy/config.json ~/workspace/anthropic-proxy/config.json
 chmod +x ~/workspace/9router/supervise.sh ~/workspace/9router/cf-shim-ctl.sh
 bash -n ~/workspace/9router/supervise.sh && echo "supervise.sh OK"
+node --check ~/workspace/9router/patch-xingchi-collapse.js && echo "patch-xingchi-collapse.js OK"
 python3 -m py_compile ~/workspace/9router/cf-shim.py && echo "cf-shim.py OK"
 node --check ~/workspace/anthropic-proxy/server.js && echo "server.js OK"
 ```
@@ -289,6 +291,18 @@ anthropic-proxy (atau tunggu supervisor me-restart).
 - **Setelah update 9Router** (`npm install -g 9router@latest`): cek
   perilaku berubah (mis. di 0.6.1, `/v1/models` dari remote wajib API
   key, dan route API key pindah ke `/api/keys`).
+- **Patch collapse context xingchi** (`patch-xingchi-collapse.js`,
+  sejak 15 Des 2026): provider xingchi menolak request Responses API
+  dengan item percakapan >~90, jadi chat panjang harus `/compact`
+  manual. Patch ini menyisipkan ringkasan item lama jadi satu blok teks
+  di `DefaultExecutor.transformRequest`, **hanya** untuk node dengan
+  baseUrl `api.xingchiapi.com` dan input > 85 item; provider lain,
+  streaming, retry, dan header tidak disentuh. Fail-safe: anchor tidak
+  ketemu (mis. setelah update besar) = 9Router jalan tanpa patch,
+  tercatat di `supervisor.log`. Supervisor memasangnya otomatis
+  sebelum start 9Router, jadi selamat dari reset VM dan reinstall.
+  Di server tanpa supervisor ini, pasang manual setelah tiap update:
+  `node patch-xingchi-collapse.js` lalu restart 9Router.
 
 ## Bila VM di-reset
 

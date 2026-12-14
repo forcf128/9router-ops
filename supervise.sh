@@ -66,6 +66,16 @@ while true; do
       log "9router binary missing, reinstalling 9router@latest"
       npm install -g 9router@latest >>"$LOGDIR/supervisor.log" 2>&1
     fi
+    # 2026-12-15: patch collapse context khusus node xingchi — provider
+    # menolak request >~90 item percakapan, chat panjang Hermes/OpenCode/
+    # Claude Code jadi harus /compact manual. Patch menyisipkan ringkasan
+    # item lama di DefaultExecutor.transformRequest, hanya untuk
+    # api.xingchiapi.com. Reinstall/update menimpa chunk, jadi pasang ulang
+    # di sini sebelum start. Fail-safe: gagal = jalan tanpa patch.
+    if [ -f "$HOME/workspace/9router/patch-xingchi-collapse.js" ]; then
+      node "$HOME/workspace/9router/patch-xingchi-collapse.js" >>"$LOGDIR/supervisor.log" 2>&1 \
+        || log "xingchi-collapse patch tidak terpasang, 9router jalan tanpa patch"
+    fi
 # INITIAL_PASSWORD removed 2026-10-01: value contained shell-special chars (syntax error); not needed since DB password exists
     9>&- nohup 9router -p 20127 -H 127.0.0.1 -n --skip-update >>"$LOGDIR/9router.log" 2>&1 &
     unset INITIAL_PASSWORD

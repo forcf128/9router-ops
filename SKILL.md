@@ -114,6 +114,14 @@ Urutan yang benar:
   site-packages (Python menonaktifkan user site untuk root).
 - **anthropic-proxy**: dijalankan dengan `NO_PROXY` bersih juga
   (Node fetch menghormati proxy env).
+- **Patch collapse xingchi**: sebelum start 9Router, supervisor
+  menjalankan `patch-xingchi-collapse.js` (idempotent, fail-safe).
+  Patch menyisipkan ringkasan context di
+  `DefaultExecutor.transformRequest` chunk 5330.js, hanya untuk node
+  `api.xingchiapi.com` dengan input Responses > 85 item (provider
+  menolak >~90 item). Reinstall/update menimpa chunk → patch dipasang
+  ulang otomatis di sini. Anchor tidak ketemu = jalan tanpa patch +
+  log; jangan paksa. Marker: `xingchi-collapse-v1`.
 
 ### Cara kerja cf-shim.py
 
@@ -246,4 +254,10 @@ Gejala reset: URL publik `530`, uptime VM kecil
 di 0.6.1 (sejak 11 Des 2026): `/v1/models` dari remote wajib API key
 (localhost bebas); route API key pindah ke `/api/keys`. Setelah update:
 cek `9router --version`, verifikasi login 200 + satu chat nyata,
-dan baca catatan rilis bila ada perilaku aneh.
+dan baca catatan rilis bila ada perilaku aneh. Update juga menimpa
+chunk 5330.js → patch collapse xingchi hilang; supervisor memasangnya
+ulang otomatis saat restart berikutnya (cek marker
+`xingchi-collapse-v1` di chunk + baris log-nya). Bila anchor berubah
+di versi baru, patch gagal aman (jalan tanpa patch) — sesuaikan regex
+anchor di `patch-xingchi-collapse.js` dengan bentuk minified
+`transformRequest` yang baru, uji unit + chat panjang, baru pasang.
